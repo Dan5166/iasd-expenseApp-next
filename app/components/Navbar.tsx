@@ -1,15 +1,14 @@
 "use client";
 import Link from "next/link";
 
-interface User {
-  id: string;
-  name: string;
-  role: "tesorero" | "director" | "admin";
-  ministryId?: string;
-}
+// Temporalmente puedes hardcodear el rol hasta tener auth real
+const userRole: "tesorero" | "director" | "admin" = "tesorero";
 
-export default function Navbar({ user }: { user: User }) {
+export default function Navbar() {
   const logout = () => {
+    // Borrar cookie
+    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    // Redirigir a login
     window.location.href = "/login";
   };
 
@@ -19,7 +18,7 @@ export default function Navbar({ user }: { user: User }) {
         <i className="fa-solid fa-coins mr-2"></i> IASD Gastos
       </h2>
 
-      {user.role === "tesorero" && (
+      {userRole === "tesorero" && (
         <>
           <Link
             href="/dashboard"
@@ -48,16 +47,16 @@ export default function Navbar({ user }: { user: User }) {
         </>
       )}
 
-      {user.role === "director" && (
+      {userRole === "director" && (
         <>
           <Link
-            href={`/dashboard/ministerio/${user.ministryId}`}
+            href="/dashboard/ministerio/1"
             className="flex items-center gap-2 hover:underline"
           >
             <i className="fa-solid fa-person-chalkboard"></i> Mi ministerio
           </Link>
           <Link
-            href={`/ministries/${user.ministryId}/expenses`}
+            href="/ministries/1/expenses"
             className="flex items-center gap-2 hover:underline"
           >
             <i className="fa-solid fa-file-invoice-dollar"></i> Gastos
@@ -65,7 +64,7 @@ export default function Navbar({ user }: { user: User }) {
         </>
       )}
 
-      {user.role === "admin" && (
+      {userRole === "admin" && (
         <>
           <Link
             href="/admin"

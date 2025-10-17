@@ -5,12 +5,12 @@ import {
   auth,
   provider,
   signInWithPopup,
-  signOut,
 } from "@/app/lib/firebaseClient";
 import { useRouter } from "next/navigation";
+import { type User } from "firebase/auth";
 
 export default function LoginButton() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User|null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -68,15 +68,6 @@ export default function LoginButton() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLogout = async () => {
-    await signOut(auth);
-    setUser(null);
-    // Borrar cookie
-    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    console.log("🔹 Usuario cerró sesión");
-    router.push("/login");
   };
 
   return (

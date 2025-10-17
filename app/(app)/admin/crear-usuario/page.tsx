@@ -2,73 +2,109 @@
 
 import { useState } from "react";
 
-export default function CrearUsuarioPage() {
+export default function CreateUserForm() {
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("user");
+  const [uid, setUid] = useState("");
+  const [role, setRole] = useState("viewer");
   const [loading, setLoading] = useState(false);
-  const [mensaje, setMensaje] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setMensaje("");
+    setMessage(null);
 
     try {
       const res = await fetch("/api/admin/create-user", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, role }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ uid, email, role }),
       });
 
       const data = await res.json();
 
-      if (res.ok) {
-        setMensaje(`Usuario creado correctamente: ${data.email}`);
-        setEmail("");
-        setRole("user");
-      } else {
-        setMensaje(`Error: ${data.error}`);
+      if (!res.ok) {
+        throw new Error(data.error || "Error al crear usuario");
       }
+
+      setMessage(`✅ Usuario ${data.email} creado correctamente`);
+      setEmail("");
+      setUid("");
+      setRole("viewer");
     } catch (err) {
-      console.error(err);
-      setMensaje("Error al crear el usuario");
+      const errorMessage =
+        err instanceof Error ? err.message : "Error desconocido";
+      setMessage(`❌ ${errorMessage}`);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4 gap-6 text-gray-800">
-      <h1 className="text-2xl font-bold">Crear Usuario</h1>
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-4 w-full max-w-sm"
-      >
+    <form
+      onSubmit={handleSubmit}
+      className="max-w-md mx-auto bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md space-y-4"
+    >
+      <h2 className="text-lg font-semibold mb-2">Crear nuevo usuario</h2>
+
+      <div>
+        <label className="block text-sm font-medium mb-1">UID:</label>
         <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="border p-2 rounded-md"
+          type="text"
+          value={uid}
+          onChange={(e) => setUid(e.target.value)}
+          className="w-full border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2"
+          placeholder="UID del usuario existente"
           required
         />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium mb-1">Email:</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2"
+          placeholder="correo@ejemplo.com"
+          required
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium mb-1">Rol:</label>
         <select
           value={role}
           onChange={(e) => setRole(e.target.value)}
-          className="border p-2 rounded-md"
+          className="w-full border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2"
         >
-          <option value="user">Usuario</option>
+          <option value="viewer">Viewer</option>
+          <option value="editor">Editor</option>
           <option value="admin">Admin</option>
         </select>
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600"
+      </div>
+
+      <button
+        type="submit"
+        disabled={loading}
+        className={`w-full py-2 rounded-md text-white font-semibold ${
+          loading ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+        }`}
+      >
+        {loading ? "Creando..." : "Crear usuario"}
+      </button>
+
+      {message && (
+        <p
+          className={`text-sm mt-2 ${
+            message.startsWith("✅") ? "text-green-600" : "text-red-500"
+          }`}
         >
-          {loading ? "Creando..." : "Crear Usuario"}
-        </button>
-      </form>
-      {mensaje && <p className="text-center">{mensaje}</p>}
-    </div>
+          {message}
+        </p>
+      )}
+    </form>
   );
 }

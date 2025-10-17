@@ -1,33 +1,43 @@
 // app/api/admin/create-user/route.ts
 import { NextResponse } from "next/server";
-import { adminAuth, adminDB } from "@/app/lib/firebaseAdmin";
+import { adminDB } from "@/app/lib/firebaseAdmin";
+
+interface UserInDB {
+  active: boolean,
+  email: string,
+  role: string,
+}
 
 export async function POST(req: Request) {
   try {
-    const { email, role } = await req.json();
+    const { uid, email, role } = await req.json();
 
     if (!email || !role) {
       return NextResponse.json({ error: "Faltan datos" }, { status: 400 });
     }
 
-    // Crear usuario en Firebase Auth
-    const userRecord = await adminAuth.createUser({
-      email,
-      password: "Temporal123!", // Puedes usar un password por defecto y luego cambiarlo
-    });
+    const user:UserInDB = {
+      active: true,
+      email: email,
+      role: role
+    } 
+
+    // Crear usuario en Firebase Auth - No debería porque ya está
+    // const userRecord = await adminAuth.createUser({
+    //   email,
+    //   password: "Temporal123!", // Puedes usar un password por defecto y luego cambiarlo
+    // });
 
     // Guardar en Firestore solo los campos que quieres
-    await adminDB.collection("users").doc(userRecord.uid).set({
-      email,
-      role,
-      active: true,
-    });
+    await adminDB.collection("users").doc(uid).set(user);
 
     return NextResponse.json({ success: true, email });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Error creando usuario:", err);
+    const message =
+    err instanceof Error ? err.message : "Error desconocido";
     return NextResponse.json(
-      { error: err.message || "Error desconocido" },
+      { error: message || "Error desconocido" },
       { status: 400 }
     );
   }

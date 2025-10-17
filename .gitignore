@@ -39,3 +39,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+iasd-expenseapp-608ee-firebase-adminsdk-fbsvc-627c1e66e3.json
